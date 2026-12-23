@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tyler Hecht's Guestbook</title>
+<meta name="description" content="Sign the guestbook at tylerhecht.com.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Layout: one narrow column. Sign-in card on top, a feed of note cards below. */
+  :root {
+    --bg: #eef0f3;
+    --panel: #ffffff;
+    --ink: #1c2230;
+    --ink-2: #5b6475;
+    --line: #d9dde4;
+    --accent: #2f4fd8;
+    --accent-ink: #ffffff;
+    --mark: #ffe066;
+    --danger: #b3261e;
+    --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151c; --panel: #1b202b; --ink: #eceff5; --ink-2: #a2abbb; --line: #2b3242;
+      --accent: #8aa2ff; --accent-ink: #10142a; --mark: #d9b92e; --danger: #ff8a80;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151c; --panel: #1b202b; --ink: #eceff5; --ink-2: #a2abbb; --line: #2b3242;
+    --accent: #8aa2ff; --accent-ink: #10142a; --mark: #d9b92e; --danger: #ff8a80;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 var(--font-body);
+    padding-block: 40px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; letter-spacing: -0.02em; }
+  h1 span { background: linear-gradient(transparent 62%, var(--mark) 62%); padding: 0 .1em; }
+  h2 { font-size: 1.25rem; }
+  .lede { color: var(--ink-2); margin: 10px 0 0; max-width: 46ch; }
+
+  form {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+  }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+  input[type=text], textarea {
+    font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .count { font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .err { color: var(--danger); font-size: .9rem; min-height: 1.2em; margin: 0; }
+  button.primary {
+    font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink);
+    border: 0; border-radius: 6px; padding: 10px 20px; cursor: pointer;
+  }
+  button.primary:disabled { opacity: .6; cursor: default; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .feed { display: flex; flex-direction: column; gap: 12px; }
+  .feed-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .note {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px; min-width: 0;
+  }
+  .note p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: .85rem; color: var(--ink-2); }
+  .meta b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  .meta time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .empty { color: var(--ink-2); text-align: center; padding: 28px 0; }
+  .del { font: inherit; font-size: .8rem; color: var(--danger); background: none; border: 0; cursor: pointer; padding: 0 0 0 10px; }
+
+  footer { color: var(--ink-2); font-size: .8rem; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  footer button { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+  #adminBox { display: flex; gap: 8px; }
+  #adminBox[hidden] { display: none; }
+  #adminBox input { padding: 4px 8px; font-size: .8rem; width: 12em; }
+
+  dialog {
+    border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink);
+    padding: 24px; width: min(440px, calc(100vw - 32px)); text-align: center;
+  }
+  dialog::backdrop { background: rgba(10, 12, 18, .6); }
+  dialog h2 { margin-bottom: 14px; }
+  dialog img { display: block; width: 100%; max-width: 100%; border-radius: 8px; margin: 0 auto 18px; background: var(--bg); min-height: 120px; object-fit: contain; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sign the <span>guestbook</span></h1>
+    <p class="lede">Welcome to tylerhecht.com. Leave a note, say hi, or tell me what I should paint next.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <label for="name">Your name
+      <input id="name" type="text" maxlength="40" placeholder="Anonymous">
+    </label>
+    <label for="message">Comment
+      <textarea id="message" maxlength="500" required placeholder="Write something nice..."></textarea>
+    </label>
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty <input id="website" type="text" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <div class="row">
+      <span class="count" id="count">0 / 500</span>
+      <button class="primary" id="send" type="submit">Post comment</button>
+    </div>
+  </form>
+
+  <section class="feed" aria-labelledby="feedTitle">
+    <div class="feed-head">
+      <h2 id="feedTitle">Comments</h2>
+      <span class="count" id="total"></span>
+    </div>
+    <div id="feed" aria-live="polite"><p class="empty">Loading comments...</p></div>
+  </section>
+
+  <footer>
+    <span>&copy; Tyler Hecht</span>
+    <button type="button" id="adminToggle">admin</button>
+    <form id="adminBox" hidden style="border:0;padding:0;background:none;flex-direction:row;">
+      <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token">
+      <button class="primary" type="submit" style="padding:4px 10px;font-size:.8rem">Unlock</button>
+    </form>
+  </footer>
+</main>
+
+<dialog id="done" aria-labelledby="doneTitle">
+  <h2 id="doneTitle">Your comment has been filed accordingly.</h2>
+  <img id="doneGif" alt="Ron Swanson throwing a computer into a dumpster">
+  <button class="primary" id="doneClose" type="button">Close</button>
+</dialog>
+
+<script>
+(function () {
+  // Primary GIF first, backup second (each is tried only if the one before fails to load).
+  var GIFS = [
+    "https://media.giphy.com/media/ktcUyw6mBlMVa/giphy.gif",
+    "https://media.giphy.com/media/WaTAHfPC3z4QfLN2RK/giphy.gif"
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("form"), nameEl = $("name"), msgEl = $("message"), errEl = $("err"), sendEl = $("send");
+  var feed = $("feed"), totalEl = $("total"), countEl = $("count");
+  var dlg = $("done"), gif = $("doneGif");
+  var adminToken = "";
+  try { adminToken = sessionStorage.getItem("gbAdmin") || ""; } catch (e) {}
+
+  function fmt(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    return d.toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+
+  function render(comments) {
+    feed.textContent = "";
+    totalEl.textContent = comments.length ? comments.length + (comments.length === 1 ? " comment" : " comments") : "";
+    if (!comments.length) {
+      var p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = "No comments yet. Be the first to sign.";
+      feed.appendChild(p);
+      return;
+    }
+    comments.forEach(function (c) {
+      var card = document.createElement("article");
+      card.className = "note";
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      var who = document.createElement("b");
+      who.textContent = c.name;
+      var right = document.createElement("span");
+      var t = document.createElement("time");
+      t.dateTime = c.created_at;
+      t.textContent = fmt(c.created_at);
+      right.appendChild(t);
+      if (adminToken) {
+        var del = document.createElement("button");
+        del.className = "del";
+        del.type = "button";
+        del.textContent = "Delete";
+        del.addEventListener("click", function () { removeComment(c.id); });
+        right.appendChild(del);
+      }
+      meta.appendChild(who);
+      meta.appendChild(right);
+      var body = document.createElement("p");
+      body.textContent = c.message;
+      card.appendChild(meta);
+      card.appendChild(body);
+      feed.appendChild(card);
+    });
+  }
+
+  function load() {
+    return fetch("/api/comments")
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (d) { render(d.comments || []); })
+      .catch(function () {
+        feed.textContent = "";
+        var p = document.createElement("p");
+        p.className = "empty";
+        p.textContent = "Couldn't load comments right now. Try refreshing.";
+        feed.appendChild(p);
+      });
+  }
+
+  function showDone() {
+    var i = 0;
+    gif.onerror = function () { i++; if (i < GIFS.length) gif.src = GIFS[i]; else gif.hidden = true; };
+    gif.hidden = false;
+    gif.src = GIFS[0];
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+
+  msgEl.addEventListener("input", function () { countEl.textContent = msgEl.value.length + " / 500"; });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    errEl.textContent = "";
+    var message = msgEl.value.trim();
+    if (!message) { errEl.textContent = "Please write a comment first."; return; }
+    sendEl.disabled = true;
+    fetch("/api/comments", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: nameEl.value, message: message, website: $("website").value })
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (!r.ok) throw new Error(d.error || "Couldn't post that. Please try again.");
+          return d;
+        });
+      })
+      .then(function () {
+        msgEl.value = "";
+        countEl.textContent = "0 / 500";
+        showDone();
+        return load();
+      })
+      .catch(function (err) { errEl.textContent = err.message; })
+      .then(function () { sendEl.disabled = false; });
+  });
+
+  $("doneClose").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", function () { gif.removeAttribute("src"); });
+
+  // Admin: unlock delete buttons with the ADMIN_TOKEN secret.
+  $("adminToggle").addEventListener("click", function () {
+    var box = $("adminBox");
+    box.hidden = !box.hidden;
+    if (!box.hidden) $("adminToken").focus();
+  });
+  $("adminBox").addEventListener("submit", function (e) {
+    e.preventDefault();
+    adminToken = $("adminToken").value.trim();
+    try { sessionStorage.setItem("gbAdmin", adminToken); } catch (err) {}
+    $("adminBox").hidden = true;
+    load();
+  });
+  function removeComment(id) {
+    fetch("/api/comments/" + id, { method: "DELETE", headers: { authorization: "Bearer " + adminToken } })
+      .then(function (r) {
+        if (r.status === 401) {
+          adminToken = "";
+          try { sessionStorage.removeItem("gbAdmin"); } catch (err) {}
+          errEl.textContent = "That admin token was not accepted.";
+        }
+        return load();
+      });
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>
