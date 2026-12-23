@@ -14,7 +14,7 @@
       "binding": "DB",
       "database_name": "guestbook",
       // Paste the Database ID from the Cloudflare dashboard (Storage & Databases > D1).
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "125421d5-a3f2-4f45-b43e-c64f6ece3ce8"
     }
   ]
 }
