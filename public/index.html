@@ -3,121 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tyler Hecht's Guestbook</title>
-<meta name="description" content="Sign the guestbook at tylerhecht.com.">
+<title>Comments &amp; Feedback | Tyler Hecht</title>
+<meta name="description" content="Leave comments and feedback at tylerhecht.com.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
 <style>
-  /* Layout: one narrow column. Sign-in card on top, a feed of note cards below. */
+  /* Direction: a candlelit romantasy tome. Wine-dark velvet, champagne gold type, ember glow.
+     Layout: one narrow column; the form is a "letter", comments are folded notes below. */
   :root {
-    --bg: #eef0f3;
-    --panel: #ffffff;
-    --ink: #1c2230;
-    --ink-2: #5b6475;
-    --line: #d9dde4;
-    --accent: #2f4fd8;
-    --accent-ink: #ffffff;
-    --mark: #ffe066;
-    --danger: #b3261e;
-    --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #12151c; --panel: #1b202b; --ink: #eceff5; --ink-2: #a2abbb; --line: #2b3242;
-      --accent: #8aa2ff; --accent-ink: #10142a; --mark: #d9b92e; --danger: #ff8a80;
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #12151c; --panel: #1b202b; --ink: #eceff5; --ink-2: #a2abbb; --line: #2b3242;
-    --accent: #8aa2ff; --accent-ink: #10142a; --mark: #d9b92e; --danger: #ff8a80;
+    --bg: #12050a;
+    --bg-glow: #3a0d1f;
+    --panel: #230a15;
+    --panel-2: #1a0710;
+    --ink: #f3e6d3;
+    --ink-2: #b99aa0;
+    --gold: #d8b074;
+    --gold-dim: #8a6a3f;
+    --line: #4a1d2e;
+    --accent: #a3173f;
+    --accent-hi: #c4234f;
+    --accent-ink: #fff1e0;
+    --danger: #ff9a8a;
+    --font-display: "Cinzel Decorative", "Cinzel", Georgia, "Times New Roman", serif;
+    --font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     color-scheme: dark;
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--bg);
     color: var(--ink);
-    font: 16px/1.5 var(--font-body);
-    padding-block: 40px 56px;
+    font: 500 19px/1.5 var(--font-body);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -8%, var(--bg-glow) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 110%, rgba(163, 23, 63, .18) 0%, transparent 70%);
+    background-repeat: no-repeat;
+    min-height: 100vh;
+    padding-block: 56px 64px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
-  h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; }
-  h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.05; letter-spacing: -0.02em; }
-  h1 span { background: linear-gradient(transparent 62%, var(--mark) 62%); padding: 0 .1em; }
-  h2 { font-size: 1.25rem; }
-  .lede { color: var(--ink-2); margin: 10px 0 0; max-width: 46ch; }
+  main { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 34px; }
+  h1, h2 { font-family: var(--font-display); margin: 0; text-wrap: balance; font-weight: 700; }
+  header { text-align: center; }
+  h1 {
+    font-size: clamp(1.9rem, 6.4vw, 2.9rem); line-height: 1.12; letter-spacing: .02em;
+    color: var(--gold); text-shadow: 0 0 28px rgba(196, 35, 79, .55), 0 0 2px rgba(216, 176, 116, .5);
+  }
+  h2 { font-size: 1.15rem; letter-spacing: .08em; color: var(--gold); }
+  .lede { color: var(--ink-2); margin: 16px auto 0; max-width: 40ch; font-style: italic; font-size: 1.2rem; }
+  .rule { display: flex; align-items: center; gap: 14px; margin: 22px auto 0; max-width: 320px; }
+  .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
+  .rule::after { transform: scaleX(-1); }
+  .rule i { width: 8px; height: 8px; background: var(--accent-hi); transform: rotate(45deg); box-shadow: 0 0 10px var(--accent-hi); }
 
   form {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--gold-dim); border-radius: 4px;
+    padding: 26px; display: flex; flex-direction: column; gap: 16px;
+    box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--line), 0 18px 50px rgba(0, 0, 0, .55), inset 0 0 40px rgba(163, 23, 63, .12);
   }
-  label { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
-  input[type=text], textarea {
-    font: inherit; color: var(--ink); background: var(--bg);
-    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; width: 100%;
+  label { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-display); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  input[type=text], input[type=password], textarea {
+    font: 500 1.15rem/1.4 var(--font-body); color: var(--ink); background: rgba(10, 2, 6, .6);
+    border: 1px solid var(--line); border-radius: 3px; padding: 10px 12px; width: 100%;
   }
-  textarea { min-height: 110px; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: #7a5560; font-style: italic; }
+  textarea { min-height: 130px; resize: vertical; }
   input:focus-visible, textarea:focus-visible, button:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px;
+    outline: 2px solid var(--gold); outline-offset: 2px;
   }
+  input:focus, textarea:focus { border-color: var(--gold-dim); box-shadow: 0 0 16px rgba(196, 35, 79, .3); }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .count { font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .err { color: var(--danger); font-size: .9rem; min-height: 1.2em; margin: 0; }
+  .count { font-size: .95rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .err { color: var(--danger); font-size: 1rem; min-height: 1.2em; margin: 0; font-style: italic; }
   button.primary {
-    font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink);
-    border: 0; border-radius: 6px; padding: 10px 20px; cursor: pointer;
+    font: 700 .8rem var(--font-display); letter-spacing: .14em; text-transform: uppercase;
+    background: linear-gradient(180deg, var(--accent-hi), var(--accent)); color: var(--accent-ink);
+    border: 1px solid var(--gold-dim); border-radius: 3px; padding: 12px 22px; cursor: pointer;
+    box-shadow: 0 0 18px rgba(196, 35, 79, .4);
   }
+  button.primary:hover:not(:disabled) { box-shadow: 0 0 26px rgba(196, 35, 79, .7); }
   button.primary:disabled { opacity: .6; cursor: default; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-  .feed { display: flex; flex-direction: column; gap: 12px; }
-  .feed-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .feed, #feed { display: flex; flex-direction: column; gap: 14px; }
+  .feed-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
   .note {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-    padding: 14px 16px; min-width: 0;
+    background: linear-gradient(135deg, rgba(58, 13, 31, .55), rgba(26, 7, 16, .8));
+    border: 1px solid var(--line); border-radius: 4px; padding: 16px 20px; min-width: 0;
   }
-  .note p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .meta { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: .85rem; color: var(--ink-2); }
-  .meta b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  .note p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.2rem; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: .95rem; color: var(--ink-2); }
+  .meta b { color: var(--gold); font-weight: 700; font-style: italic; font-size: 1.15rem; overflow-wrap: anywhere; }
   .meta time { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .empty { color: var(--ink-2); text-align: center; padding: 28px 0; }
-  .del { font: inherit; font-size: .8rem; color: var(--danger); background: none; border: 0; cursor: pointer; padding: 0 0 0 10px; }
+  .empty { color: var(--ink-2); text-align: center; padding: 28px 0; font-style: italic; }
+  .del { font: inherit; font-size: .9rem; color: var(--danger); background: none; border: 0; cursor: pointer; padding: 0 0 0 12px; }
 
-  footer { color: var(--ink-2); font-size: .8rem; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  footer { color: var(--ink-2); font-size: .95rem; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center; }
   footer button { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
   #adminBox { display: flex; gap: 8px; }
   #adminBox[hidden] { display: none; }
-  #adminBox input { padding: 4px 8px; font-size: .8rem; width: 12em; }
+  #adminBox input { padding: 4px 8px; font-size: .9rem; width: 12em; }
 
   dialog {
-    border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink);
-    padding: 24px; width: min(440px, calc(100vw - 32px)); text-align: center;
+    border: 1px solid var(--gold-dim); border-radius: 4px; color: var(--ink);
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    padding: 26px; width: min(440px, calc(100vw - 32px)); text-align: center;
+    box-shadow: 0 0 60px rgba(196, 35, 79, .45);
   }
-  dialog::backdrop { background: rgba(10, 12, 18, .6); }
-  dialog h2 { margin-bottom: 14px; }
-  dialog img { display: block; width: 100%; max-width: 100%; border-radius: 8px; margin: 0 auto 18px; background: var(--bg); min-height: 120px; object-fit: contain; }
+  dialog::backdrop { background: rgba(8, 1, 4, .78); }
+  dialog h2 { margin-bottom: 16px; font-size: 1.05rem; line-height: 1.4; }
+  dialog img { display: block; width: 100%; max-width: 100%; border-radius: 3px; margin: 0 auto 20px; background: var(--bg); min-height: 120px; object-fit: contain; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Sign the <span>guestbook</span></h1>
-    <p class="lede">Welcome to tylerhecht.com. Leave a note, say hi, or tell me what I should paint next.</p>
+    <h1>Comments &amp; Feedback</h1>
+    <p class="lede">Welcome to tylerhecht.com. Leave a note by candlelight: praise, whispers, or honest feedback are all welcome.</p>
+    <div class="rule" aria-hidden="true"><i></i></div>
   </header>
 
   <form id="form" autocomplete="off">
     <label for="name">Your name
       <input id="name" type="text" maxlength="40" placeholder="Anonymous">
     </label>
-    <label for="message">Comment
-      <textarea id="message" maxlength="500" required placeholder="Write something nice..."></textarea>
+    <label for="message">Your message
+      <textarea id="message" maxlength="500" required placeholder="Write your message here..."></textarea>
     </label>
     <div class="hp" aria-hidden="true">
       <label for="website">Leave this empty <input id="website" type="text" tabindex="-1" autocomplete="off"></label>
@@ -125,13 +140,13 @@
     <p class="err" id="err" role="alert"></p>
     <div class="row">
       <span class="count" id="count">0 / 500</span>
-      <button class="primary" id="send" type="submit">Post comment</button>
+      <button class="primary" id="send" type="submit">Seal &amp; send</button>
     </div>
   </form>
 
   <section class="feed" aria-labelledby="feedTitle">
     <div class="feed-head">
-      <h2 id="feedTitle">Comments</h2>
+      <h2 id="feedTitle">Messages</h2>
       <span class="count" id="total"></span>
     </div>
     <div id="feed" aria-live="polite"><p class="empty">Loading comments...</p></div>
@@ -140,9 +155,9 @@
   <footer>
     <span>&copy; Tyler Hecht</span>
     <button type="button" id="adminToggle">admin</button>
-    <form id="adminBox" hidden style="border:0;padding:0;background:none;flex-direction:row;">
+    <form id="adminBox" hidden style="border:0;padding:0;background:none;flex-direction:row;box-shadow:none;">
       <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token">
-      <button class="primary" type="submit" style="padding:4px 10px;font-size:.8rem">Unlock</button>
+      <button class="primary" type="submit" style="padding:5px 12px;font-size:.65rem">Unlock</button>
     </form>
   </footer>
 </main>
@@ -180,7 +195,7 @@
     if (!comments.length) {
       var p = document.createElement("p");
       p.className = "empty";
-      p.textContent = "No comments yet. Be the first to sign.";
+      p.textContent = "Nothing here yet. Be the first to leave a note.";
       feed.appendChild(p);
       return;
     }
