@@ -53,6 +53,7 @@
     color: var(--gold); text-shadow: 0 0 28px rgba(196, 35, 79, .55), 0 0 2px rgba(216, 176, 116, .5);
   }
   h2 { font-size: 1.15rem; letter-spacing: .08em; color: var(--gold); }
+  .eyebrow { font: 500 .72rem var(--font-display); letter-spacing: .32em; text-transform: uppercase; color: var(--accent-hi); margin: 0 0 14px; text-shadow: 0 0 12px rgba(196, 35, 79, .8); }
   .lede { color: var(--ink-2); margin: 16px auto 0; max-width: 40ch; font-style: italic; font-size: 1.2rem; }
   .rule { display: flex; align-items: center; gap: 14px; margin: 22px auto 0; max-width: 320px; }
   .rule::before, .rule::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-dim)); }
@@ -87,6 +88,11 @@
   }
   button.primary:hover:not(:disabled) { box-shadow: 0 0 26px rgba(196, 35, 79, .7); }
   button.primary:disabled { opacity: .6; cursor: default; }
+  @keyframes ember { 0%, 100% { box-shadow: 0 0 16px rgba(196, 35, 79, .4); } 50% { box-shadow: 0 0 34px rgba(255, 90, 60, .75); } }
+  @keyframes flicker { 0%, 100% { text-shadow: 0 0 28px rgba(196, 35, 79, .55), 0 0 2px rgba(216, 176, 116, .5); } 45% { text-shadow: 0 0 40px rgba(255, 90, 60, .7), 0 0 2px rgba(216, 176, 116, .6); } 70% { text-shadow: 0 0 22px rgba(196, 35, 79, .45), 0 0 2px rgba(216, 176, 116, .4); } }
+  button.primary:not(:disabled) { animation: ember 3.2s ease-in-out infinite; }
+  h1 { animation: flicker 4.5s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { button.primary, h1 { animation: none !important; } }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
   .feed, #feed { display: flex; flex-direction: column; gap: 14px; }
@@ -122,17 +128,18 @@
 <body>
 <main>
   <header>
+    <p class="eyebrow">Forbidden correspondence</p>
     <h1>Comments &amp; Feedback</h1>
-    <p class="lede">Welcome to tylerhecht.com. Leave a note by candlelight: praise, whispers, or honest feedback are all welcome.</p>
+    <p class="lede">Welcome to tylerhecht.com. Slip a note beneath the door. Smoldering praise, breathless feedback, and scandalous opinions on my paint jobs are all welcome.</p>
     <div class="rule" aria-hidden="true"><i></i></div>
   </header>
 
   <form id="form" autocomplete="off">
-    <label for="name">Your name
-      <input id="name" type="text" maxlength="40" placeholder="Anonymous">
+    <label for="name">Your name (or alias)
+      <input id="name" type="text" maxlength="40" placeholder="A mysterious stranger">
     </label>
-    <label for="message">Your message
-      <textarea id="message" maxlength="500" required placeholder="Write your message here..."></textarea>
+    <label for="message">Your confession
+      <textarea id="message" maxlength="500" required placeholder="Write something to make the candles flicker..."></textarea>
     </label>
     <div class="hp" aria-hidden="true">
       <label for="website">Leave this empty <input id="website" type="text" tabindex="-1" autocomplete="off"></label>
@@ -140,20 +147,20 @@
     <p class="err" id="err" role="alert"></p>
     <div class="row">
       <span class="count" id="count">0 / 500</span>
-      <button class="primary" id="send" type="submit">Seal &amp; send</button>
+      <button class="primary" id="send" type="submit">Seal it with a kiss</button>
     </div>
   </form>
 
   <section class="feed" aria-labelledby="feedTitle">
     <div class="feed-head">
-      <h2 id="feedTitle">Messages</h2>
+      <h2 id="feedTitle">Confessions</h2>
       <span class="count" id="total"></span>
     </div>
-    <div id="feed" aria-live="polite"><p class="empty">Loading comments...</p></div>
+    <div id="feed" aria-live="polite"><p class="empty">Unsealing the letters...</p></div>
   </section>
 
   <footer>
-    <span>&copy; Tyler Hecht</span>
+    <span>&copy; Tyler Hecht. All rights reserved, all hearts racing.</span>
     <button type="button" id="adminToggle">admin</button>
     <form id="adminBox" hidden style="border:0;padding:0;background:none;flex-direction:row;box-shadow:none;">
       <input id="adminToken" type="password" placeholder="Admin token" aria-label="Admin token">
@@ -191,11 +198,11 @@
 
   function render(comments) {
     feed.textContent = "";
-    totalEl.textContent = comments.length ? comments.length + (comments.length === 1 ? " comment" : " comments") : "";
+    totalEl.textContent = comments.length ? comments.length + (comments.length === 1 ? " confession" : " confessions") : "";
     if (!comments.length) {
       var p = document.createElement("p");
       p.className = "empty";
-      p.textContent = "Nothing here yet. Be the first to leave a note.";
+      p.textContent = "No scandalous notes yet. Someone be brave.";
       feed.appendChild(p);
       return;
     }
@@ -237,7 +244,7 @@
         feed.textContent = "";
         var p = document.createElement("p");
         p.className = "empty";
-        p.textContent = "Couldn't load comments right now. Try refreshing.";
+        p.textContent = "The letters are stuck behind the wax. Try refreshing.";
         feed.appendChild(p);
       });
   }
