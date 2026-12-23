@@ -16,3 +16,12 @@ The `comments` table is created automatically on first request.
 
 ## Moderating
 Open the site, click "admin" in the footer, paste the admin token, and Delete buttons appear on each comment.
+
+## Cloud backup API (Muster Boards)
+`src/sync.js` serves `/api/sync/*` for https://boards.tylerhecht.com. It needs:
+- a KV namespace bound as `BACKUPS` (add it to `wrangler.jsonc`)
+- a secret `SYNC_TOKEN` (24+ random characters). Every request must send it as `Authorization: Bearer <key>`;
+  requests without it are rejected before any storage is touched.
+
+Limits: 10 MB per image, 2 MB for board/card data, 24 hourly snapshots kept. CORS allows only the boards origin.
+Saving from a device that has not seen the latest cloud version is refused (409) unless forced, and the replaced version is kept as a snapshot.

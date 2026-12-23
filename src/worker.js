@@ -1,4 +1,6 @@
-// Guestbook API for tylerhecht.com. Static files are served by the assets binding.
+// API for tylerhecht.com. Static files are served by the assets binding.
+
+import { handleSync } from "./sync.js";
 
 const NAME_MAX = 40;
 const MESSAGE_MAX = 500;
@@ -37,8 +39,7 @@ async function sha256(text) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function tokenMatches(request, env) {
-  const expected = env.ADMIN_TOKEN;
+function tokenMatches(request, expected) {
   if (!expected) return false;
   const given = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (given.length !== expected.length) return false;
@@ -57,6 +58,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+
+    if (url.pathname.startsWith("/api/sync/")) {
+      try {
+        return await handleSync(request, env, url);
+      } catch (err) {
+        console.error(err);
+        return new Response(JSON.stringify({ error: "Something went wrong on the server." }), {
+          status: 500,
+          headers: { "content-type": "application/json" },
+        });
+      }
+    }
 
     try {
       await ensureSchema(env.DB);
@@ -107,7 +120,7 @@ export default {
 
       const del = url.pathname.match(/^\/api\/comments\/(\d+)$/);
       if (del && request.method === "DELETE") {
-        if (!tokenMatches(request, env)) return json({ error: "Not allowed." }, 401);
+        if (!tokenMatches(request, env.ADMIN_TOKEN)) return json({ error: "Not allowed." }, 401);
         await env.DB.prepare("DELETE FROM comments WHERE id = ?").bind(Number(del[1])).run();
         return json({ ok: true });
       }
