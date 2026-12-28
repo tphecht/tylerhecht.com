@@ -2,6 +2,8 @@
 
 import { handleSync } from "./sync.js";
 
+export { BoardsBackup } from "./sync.js";
+
 const NAME_MAX = 40;
 const MESSAGE_MAX = 500;
 const RATE_LIMIT = 3; // comments per IP...
@@ -61,7 +63,7 @@ export default {
 
     if (url.pathname.startsWith("/api/sync/")) {
       try {
-        return await handleSync(request, env, url);
+        return await handleSync(request, env);
       } catch (err) {
         console.error(err);
         return new Response(JSON.stringify({ error: "Something went wrong on the server." }), {

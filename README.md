@@ -18,10 +18,11 @@ The `comments` table is created automatically on first request.
 Open the site, click "admin" in the footer, paste the admin token, and Delete buttons appear on each comment.
 
 ## Cloud backup API (Muster Boards)
-`src/sync.js` serves `/api/sync/*` for https://boards.tylerhecht.com. It needs:
-- a KV namespace bound as `BACKUPS` (add it to `wrangler.jsonc`)
-- a secret `SYNC_TOKEN` (24+ random characters). Every request must send it as `Authorization: Bearer <key>`;
-  requests without it are rejected before any storage is touched.
+`src/sync.js` serves `/api/sync/*` for https://boards.tylerhecht.com. Everything is kept in a Durable Object that the deploy creates.
+
+- `POST /login` swaps the password for a token that the device keeps. Wrong passwords are limited to 8 an hour per address and 60 in total.
+- All other routes need that token and are refused before any data is touched.
+- `POST /setup` sets or changes the password and signs every device out. It needs the setup key, which is not in this repo (only its hash is).
 
 Limits: 10 MB per image, 2 MB for board/card data, 24 hourly snapshots kept. CORS allows only the boards origin.
-Saving from a device that has not seen the latest cloud version is refused (409) unless forced, and the replaced version is kept as a snapshot.
+Saving from a device that has not seen the latest version is refused (409), so the app merges first.

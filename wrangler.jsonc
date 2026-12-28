@@ -16,5 +16,8 @@
       // Paste the Database ID from the Cloudflare dashboard (Storage & Databases > D1).
       "database_id": "125421d5-a3f2-4f45-b43e-c64f6ece3ce8"
     }
-  ]
+  ],
+  // Cloud backup for boards.tylerhecht.com (src/sync.js). Created by the deploy itself.
+  "durable_objects": { "bindings": [{ "name": "BOARDS", "class_name": "BoardsBackup" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BoardsBackup"] }]
 }
