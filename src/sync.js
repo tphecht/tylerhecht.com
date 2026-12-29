@@ -4,7 +4,8 @@
 // Everything lives in one Durable Object, declared in wrangler.jsonc, so there is
 // nothing to create by hand in the Cloudflare dashboard.
 
-const DEFAULT_ORIGIN = "https://boards.tylerhecht.com";
+// http too: the boards site has no https certificate yet.
+const DEFAULT_ORIGINS = "https://boards.tylerhecht.com,http://boards.tylerhecht.com";
 const MAX_STATE = 2 * 1024 * 1024; // boards + card data, images excluded
 const MAX_IMAGE = 10 * 1024 * 1024; // one image
 const MAX_HASHES = 2000;
@@ -20,10 +21,10 @@ const TRIES_TOTAL = 60; // ...and in total...
 const TRY_WINDOW_MS = 60 * 60 * 1000; // ...per hour. Devices already signed in are not affected.
 
 function corsHeaders(request, env) {
-  const allowed = env.SYNC_ORIGIN || DEFAULT_ORIGIN;
+  const origin = request.headers.get("origin");
   const h = { vary: "Origin" };
-  if (request.headers.get("origin") === allowed) {
-    h["access-control-allow-origin"] = allowed;
+  if (origin && (env.SYNC_ORIGIN || DEFAULT_ORIGINS).split(",").includes(origin)) {
+    h["access-control-allow-origin"] = origin;
     h["access-control-allow-headers"] = "authorization, content-type";
     h["access-control-allow-methods"] = "GET, PUT, POST, OPTIONS";
     h["access-control-max-age"] = "86400";
